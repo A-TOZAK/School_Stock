@@ -70,11 +70,12 @@
   /* ── お礼カード（2026-08-11）──────────────────────────────
    * 教材をダウンロードしたあと、相談窓口ボタンの上に小さなカードを出す。
    * 絵は10種。ふだんは9種から1枚、50回に1回だけ牛（UFOに連れていかれる）が出る。
-   * 絵と文は組で固定。ランダムに組み合わせない。
+   * 出すのは絵だけ。ひとこと・相談窓口への案内文・「つかってみます」・お知らせの案内は
+   * 2026-12-28 に外した（本人指示「画像だけでいい」）。
    *
    * 出しかたの作法
    *   - ダウンロードのたびに毎回出す（2026-08-11 本人指示。回数の上限は設けない）
-   *   - 1枚目はフルサイズ12秒。2枚目からは小さめ・6秒・お礼だけ（CTAなし）
+   *   - 1枚目はフルサイズ12秒。2枚目からは小さめ・6秒
    *     ＝まとめて落とす人の邪魔をしない（同日夜のレビュー盤 判断A）
    *   - ただしレア（牛）はいつでもフルサイズ12秒
    *   - ×で消しても、次にダウンロードすればまた出る。ただし×を同じ日に2回押したら
@@ -86,17 +87,17 @@
    *   - 貯めるのは表示回数と日付だけ。個人を追う値は使わない
    */
   var OREI = [
-    { id: "sensei_f",     img: "01_sensei_f.webp",     msg: "明日の授業が、また楽しみになりますように" },
-    { id: "sensei_m",     img: "02_sensei_m.webp",     msg: "今日は、少し早く帰れますように" },
-    { id: "sensei_senior",img: "03_sensei_senior.webp",msg: "準備が、少し軽くなりますように" },
-    { id: "sensei_new",   img: "04_sensei_new.webp",   msg: "うまくいくと、いいですね" },
-    { id: "neko",         img: "05_neko.webp",         msg: "またどうぞ。棚は増えていきます" },
-    { id: "inu",          img: "06_inu.webp",          msg: "どうぞ、持っていってください" },
-    { id: "kapibara",     img: "07_kapibara.webp",     msg: "ゆっくり休める夜になりますように" },
-    { id: "usagi",        img: "08_usagi.webp",        msg: "教室で、うまく回りますように" },
-    { id: "hamster",      img: "09_hamster.webp",      msg: "印刷、うまくいきますように" }
+    { id: "sensei_f",     img: "01_sensei_f.webp" },
+    { id: "sensei_m",     img: "02_sensei_m.webp" },
+    { id: "sensei_senior",img: "03_sensei_senior.webp" },
+    { id: "sensei_new",   img: "04_sensei_new.webp" },
+    { id: "neko",         img: "05_neko.webp" },
+    { id: "inu",          img: "06_inu.webp" },
+    { id: "kapibara",     img: "07_kapibara.webp" },
+    { id: "usagi",        img: "08_usagi.webp" },
+    { id: "hamster",      img: "09_hamster.webp" }
   ];
-  var OREI_RARE = { id: "ushi", img: "10_ushi.webp", msg: "行ってきます" };
+  var OREI_RARE = { id: "ushi", img: "10_ushi.webp" };
   var OREI_RARE_RATE = 0.02;   // 50回に1回
   var OREI_SHOW_MS = 12000;         // 1枚目。見えているあいだだけ数える
   var OREI_SHOW_MS_REPEAT = 6000;   // 2枚目から
@@ -130,24 +131,11 @@
     "box-shadow:0 8px 30px rgba(0,0,0,.20);text-decoration:none;color:#15181c;",
     "font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;}",
     "#ss-orei img{width:100%;height:auto;display:block;background:#fff;}",
-    "#ss-orei .ss-orei-msg{padding:12px 14px 4px;font-size:13.5px;line-height:1.7;}",
-    "#ss-orei .ss-orei-cta{padding:6px 14px 13px;font-size:12px;color:#6b7077;}",
-    "#ss-orei .ss-orei-cta b{color:#15181c;font-weight:600;}",
     "#ss-orei-x{position:absolute;top:-9px;right:-9px;z-index:9993;cursor:pointer;border:none;",
     "width:22px;height:22px;border-radius:50%;padding:0;",
     "background:#e6e6e3;color:#6b7077;font-size:12px;line-height:22px;text-align:center;",
     "box-shadow:0 2px 6px rgba(0,0,0,.18);}",
     "#ss-orei-wrap.ss-orei-small{width:190px;}",
-    "#ss-orei-wrap.ss-orei-small .ss-orei-msg{font-size:12px;padding:9px 12px 12px;}",
-    /* お礼カードの下の小さな帯（つかってみます・入荷のお知らせ） */
-    "#ss-orei-bar{margin-top:8px;background:#fff;border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,.16);",
-    "padding:9px 12px;display:flex;flex-direction:column;gap:6px;}",
-    "#ss-orei-rx{border:1.5px solid #15181c;background:#fff;color:#15181c;border-radius:999px;",
-    "padding:7px 12px;font-size:12.5px;font-family:inherit;cursor:pointer;line-height:1.4;}",
-    "#ss-orei-rx:disabled{border-color:#e6e6e3;color:#3d4148;cursor:default;background:#f6f6f4;}",
-    "#ss-orei-news{font-size:11.5px;color:#6b7077;text-decoration:none;text-align:center;}",
-    "#ss-orei-news b{color:#15181c;font-weight:600;}",
-    "#ss-orei-news:hover{text-decoration:underline;}",
     "@media (max-width:600px){#ss-orei-wrap{right:14px;}}",
     "@media (prefers-reduced-motion: no-preference){",
     "#ss-orei-wrap{opacity:0;transform:translateY(8px) scale(.98);",
@@ -185,67 +173,7 @@
     wrap.appendChild(card);
     wrap.appendChild(x);
 
-    /* カードの下の帯（2026-08-11 夜）
-     * ・「つかってみます」＝落とした教材ごとに、押された数だけを貯める（rx:＋ファイルの住所）。
-     *   文章は書けない。名前も残らない。押した人には「あなたで◯人目」と返す。
-     *   掲示板は作らない（検品なしの公開の面を持たない）——声はLINEと相談窓口で1対1のまま。
-     * ・「入荷のお知らせ」＝受け取り方をまとめたページへの入り口。名簿は持たない。 */
-    var bar = document.createElement("div");
-    bar.id = "ss-orei-bar";
-    var rx = document.createElement("button");
-    rx.id = "ss-orei-rx";
-    rx.type = "button";
-    rx.textContent = "つかってみます";
-    var news = document.createElement("a");
-    news.id = "ss-orei-news";
-    news.href = "/School_Stock/oshirase/";
-    news.innerHTML = "新しい教材が入ったら知りたい方は <b>こちら →</b>";
-    bar.appendChild(rx);
-    bar.appendChild(news);
-    wrap.appendChild(bar);
     document.body.appendChild(wrap);
-
-    var lastDlKey = "";   // 直前に落とされたファイル。リアクションの宛先になる
-
-    function rxDone(n) {
-      rx.disabled = true;
-      rx.textContent = n ? "ありがとうございます。あなたで" + n + "人目です" : "ありがとうございます";
-    }
-    function rxReset(key) {
-      lastDlKey = key || "";
-      if (!lastDlKey) { rxDone(0); return; }          // 宛先が取れないときは押せない形で出す
-      var seen = false;
-      try { seen = !!sessionStorage.getItem("ss-rx-" + lastDlKey); } catch (e) {}
-      if (seen) { rxDone(0); return; }                // 同じ教材に2回は数えない
-      rx.disabled = false;
-      rx.textContent = "つかってみます";
-    }
-    rx.addEventListener("click", function () {
-      if (!lastDlKey || rx.disabled) return;
-      var k = "rx:" + lastDlKey;
-      try { sessionStorage.setItem("ss-rx-" + lastDlKey, "1"); } catch (e) {}
-      rxDone(0);
-      startTimer(6000);   // お礼を読む時間だけ延ばして、静かに消える
-      // 先に「いま何人目か」を読み、そのあと+1を送る（先に送ると自分の分を二重に数えて見せてしまう）
-      var sent = false;
-      function send() { if (sent) return; sent = true; track(k); track("rx-total"); }
-      try {
-        var CFG = window.SS_COUNTER || {};
-        if (!CFG.url || !CFG.key) { send(); return; }
-        fetch(CFG.url + "/rest/v1/counts?select=n&key=eq." + encodeURIComponent(k), {
-          headers: { "apikey": CFG.key, "Authorization": "Bearer " + CFG.key }
-        }).then(function (r) { return r.json(); }).then(function (rows) {
-          var n = (rows && rows[0] && rows[0].n) || 0;
-          rxDone(n + 1);
-          send();
-        }).catch(send);
-        setTimeout(send, 2500);   // 読みが遅くても+1だけは必ず送る
-      } catch (e) { send(); }
-    });
-    news.addEventListener("click", function () {
-      track("cta:oshirase-click");
-      track("cta:oshirase-from:" + shelf());
-    });
 
     /* 消えるまでの8秒は「見えているあいだ」だけ数える（2026-08-11）
      * PDFが別タブで開くと、このページは裏に回る。ふつうのタイマーだと、
@@ -289,11 +217,10 @@
       track("cta:soudan-from:" + shelf());
     });
 
-    window.addEventListener("ss:download", function (ev) {
+    window.addEventListener("ss:download", function () {
       if (isMinimized()) return;                       // 小さくしている人には出さない
       if (oreiMuted()) return;                         // ×を今日2回押した人には出さない
 
-      rxReset(ev && ev.detail && ev.detail.key);       // リアクションの宛先を、いま落とした教材に
       var o = oreiPick();
       var n = 0;
       try { n = parseInt(sessionStorage.getItem(OREI_N_KEY) || "0", 10) || 0; } catch (e) {}
@@ -301,10 +228,8 @@
 
       card.setAttribute("data-orei", o.id);
       card.innerHTML =
-        '<img src="' + OREI_DIR + o.img + '" alt="" width="520" height="347">' +
-        '<div class="ss-orei-msg">' + o.msg + '</div>' +
-        (compact ? '' : '<div class="ss-orei-cta">作った本人に、<b>聞けます →</b></div>');
-      card.setAttribute("aria-label", o.msg + "。先生の相談窓口を開く");
+        '<img src="' + OREI_DIR + o.img + '" alt="" width="520" height="347">';
+      card.setAttribute("aria-label", "先生の相談窓口を開く");
       wrap.classList[compact ? "add" : "remove"]("ss-orei-small");
 
       wrap.style.display = "block";
